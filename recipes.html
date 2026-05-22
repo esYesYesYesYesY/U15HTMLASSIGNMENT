@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Spoon</title>
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+  <!-- topbar -->
+  <div class="navbar">
+    <div class="logo">Student Spoon</div>
+
+    <div class="nav-links">
+      <a href="#" onclick="window.location.href='index.html';">Home</a>
+      <a href="#" onclick="window.location.href='login.html';">Log In</a>
+      <a href="#" onclick="window.location.href='account.html';">Account</a>
+      <a href="#" onclick="window.location.href='recipes.html';">Recipes</a>
+      <input type="text" id="searchInput" class="search-box" placeholder="Search...">
+      <a href="#" type="button" class="main-btn" onclick="goToSearchPage()">Search</a>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>All Recipes</h2>
+    <div id="recipeContainer" class="recipe-row"><!--this section is gonna be created by the js--></div>
+  </div>
+
+
+</body>
+</html>
+
+<script>
+    let recipes = JSON.parse(localStorage.getItem("recipes")) || [];
+    let recipeContainer = document.getElementById("recipeContainer");
+
+    if (recipes.length === 0) { //if no recipes are uploaded
+      recipeContainer.innerHTML = "<p>No recipes have been uploaded yet.</p>";
+    } else { //otherwise...............
+      recipes.forEach(function(recipe, index) { //shows ALL the recipes
+        let recipeCard = document.createElement("div");
+        recipeCard.classList.add("recipe-card");
+
+        recipeCard.innerHTML = `
+          <img src="${recipe.imageUrl}" alt="${recipe.title}">
+          <h3>${recipe.title}</h3>
+          <p><strong>Uploaded by:</strong> ${recipe.uploadedBy}</p>
+          <p>${recipe.description.substring(0, 20)}...</p>
+          <button type="button" class="main-btn" onclick="learnMore(${index})">
+            View More
+          </button>
+        `;
+
+        recipeContainer.appendChild(recipeCard);
+      });
+
+      function learnMore(index) { //learn more button that lets users learn more about the recipes
+        localStorage.setItem("selectedRecipe", index);
+        window.location.href = "recipedetails.html";
+      }
+    }
+
+    function goToSearchPage() {
+        let searchText = document.getElementById("searchInput").value;
+
+        if (searchText.trim() === "") {
+        window.alert("Please type something to search.");
+        return;
+        }
+
+        window.location.href = "search.html?q=" + encodeURIComponent(searchText);
+    }
+  </script>

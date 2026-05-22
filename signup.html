@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Spoon Login</title>
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+  <!-- navbar -->
+  <nav class="navbar">
+
+    <div class="logo">Student Spoon</div>
+
+    <div class="nav-links">
+      <a href="#" onclick="window.location.href='index.html';">Home</a>
+      <a href="#" onclick="window.location.href='login.html';">Log In</a>
+      <a href="#" onclick="window.location.href='account.html';">Account</a>
+      <a href="#" onclick="window.location.href='recipes.html';">Recipes</a>
+      <input type="text" id="searchInput" class="search-box" placeholder="Search...">
+      <a href="#" type="button" class="main-btn" onclick="goToSearchPage()">Search</a>
+    </div>
+
+  </nav>
+
+  <!-- login container BUT ITS NOW A SIGNUP PAGE WAOWWWW -->
+  <div class="login-section">
+
+    <!-- place for putting in the text -->
+    <form class="login-box">
+
+      <label for="email">Email</label>
+      <input type="text" id="email" name="email">
+
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username">
+
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password">
+
+      <label for="confirmpassword">Confirm Password</label>
+      <input type="password" id="confirmpassword" name="confirmpassword">
+
+    </form>
+
+     <!-- place for pressing the buttons -->
+    <div class="button-row">
+      <button onclick="signUp()">Sign Up</button>
+    </div>
+
+  </div>
+
+</body>
+</html>
+
+  <!-- JAVASCRIPTTTTTT -->
+  <script>
+  function isValidEmail(value) { //used to ensure the email is valid
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; //regex
+    return emailPattern.test(value);
+  }
+
+  function isValidUsername(value) { //used to ensure the username is valid
+    const usernamePattern = /^[a-zA-Z0-9]{1,20}$/; //regex
+    return usernamePattern.test(value);
+  }
+  
+  function signUp() {
+    let email = document.getElementById("email").value;
+    let username = document.getElementById("username").value;
+    let password = document.getElementById("password").value;
+    let confirmPassword = document.getElementById("confirmpassword").value;
+
+    //this is just logging in with extra steps
+
+    if (email === "" || username === "" || password === "" || confirmPassword === "") { //presence check
+      window.alert("Please fill in all fields.");
+      return;
+    }
+
+    if (isValidEmail(email) === false) {
+      window.alert("Email is invalid.")
+      return;
+    }
+
+    if (isValidUsername(username) === false) {
+      window.alert("Username is invalid.")
+      return;
+    }
+
+    if (password !== confirmPassword) { //makes sure the user put in the password CORRECTLY
+      window.alert("Passwords do not match.");
+      return;
+    }
+
+    let accounts = JSON.parse(localStorage.getItem("accounts")) || [];
+
+    let accountExists = accounts.some(function(account) { //checks if an account with similar details already exists
+      return account.username === username || account.email === email;
+    });
+
+    if (accountExists) { //if it does exist
+      window.alert("An account with this username or email already exists.");
+      return;
+    }
+
+    let newAccount = { //nu account template
+      email: email,
+      username: username,
+      password: password
+    };
+
+    accounts.push(newAccount); //push to db
+
+    localStorage.setItem("accounts", JSON.stringify(accounts));
+
+    window.alert("Account created successfully!");
+    window.location.href = "login.html"; //redirect to login page so that they can log in (cuz websites do that)
+  }
+
+  function goToSearchPage() { //again
+        let searchText = document.getElementById("searchInput").value;
+
+        if (searchText.trim() === "") {
+        window.alert("Please type something to search.");
+        return;
+        }
+
+        window.location.href = "search.html?q=" + encodeURIComponent(searchText);
+    }
+</script>

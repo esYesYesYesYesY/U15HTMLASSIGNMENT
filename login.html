@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Spoon Login</title>
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+  <!-- navbar -->
+  <nav class="navbar">
+
+    <div class="logo">Student Spoon</div>
+
+    <div class="nav-links">
+      <a href="#" onclick="window.location.href='index.html';">Home</a>
+      <a href="#" onclick="window.location.href='login.html';">Log In</a>
+      <a href="#" onclick="window.location.href='account.html';">Account</a>
+      <a href="#" onclick="window.location.href='recipes.html';">Recipes</a>
+      <input type="text" id="searchInput" class="search-box" placeholder="Search...">
+      <a href="#" type="button" class="main-btn" onclick="goToSearchPage()">Search</a>
+    </div>
+
+  </nav>
+
+  <!-- login container -->
+  <div class="login-section">
+
+    <!-- place for putting in the text -->
+    <form class="login-box">
+
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username">
+
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password">
+
+    </form>
+
+     <!-- place for pressing the buttons -->
+    <div class="button-row">
+      <button onclick="login()">Log In</button>
+      <button onclick="window.location.href='signup.html';">Sign Up</button>
+    </div>
+
+  </div>
+
+</body>
+</html>
+
+<!-- yum javascript -->
+<script>
+
+    let loggedInUser = localStorage.getItem("loggedInUser"); //checks if user is logged in
+
+    if (loggedInUser) { //checks if user is logged in
+        window.location.href = "account.html"; //redirect to account page
+    } else {
+        //do nothing
+    }
+
+  function login() { //logs user in
+    let username = document.getElementById("username").value;
+    let password = document.getElementById("password").value;
+
+    if (username === "" || password === "") { //presence check
+      alert("Please enter your username and password."); 
+      return;
+    }
+
+    let accounts = JSON.parse(localStorage.getItem("accounts")) || [];
+
+    let foundAccount = accounts.find(function(account) { //if the details are a match
+      return account.username === username && account.password === password;
+    });
+
+    if (foundAccount) { //log the user in
+      alert("Login successful!");
+
+      localStorage.setItem("loggedInUser", foundAccount.username);
+
+      window.location.href = "account.html"; //redirect to account page
+    } else { //if they dont have valid details
+      alert("Incorrect username or password.");
+    }
+  }
+
+  function goToSearchPage() { //this is like a constant here or something
+        let searchText = document.getElementById("searchInput").value;
+
+        if (searchText.trim() === "") {
+        window.alert("Please type something to search.");
+        return;
+        }
+
+        window.location.href = "search.html?q=" + encodeURIComponent(searchText);
+    }
+</script>

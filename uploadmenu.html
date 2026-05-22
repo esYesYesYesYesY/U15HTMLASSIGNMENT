@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Spoon</title>
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+  <!-- topbar -->
+  <div class="navbar">
+    <div class="logo">Student Spoon</div>
+
+    <div class="nav-links">
+      <a href="#" onclick="window.location.href='index.html';">Home</a>
+      <a href="#" onclick="window.location.href='login.html';">Log In</a>
+      <a href="#" onclick="window.location.href='account.html';">Account</a>
+      <a href="#" onclick="window.location.href='recipes.html';">Recipes</a>
+      <input type="text" id="searchInput" class="search-box" placeholder="Search...">
+      <a href="#" type="button" class="main-btn" onclick="goToSearchPage()">Search</a>
+    </div>
+  </div>
+
+  <div class="section">
+    <form class="login-box"> <!--i know this is not a login box, but this provides the details i need-->
+      <label for="title">Title</label>
+      <input type="text" id="title" name="title">
+
+      <label for="url">Image URL</label>
+      <input type="text" id="url" name="url">
+
+      <label for="desc">Write About Your Recipe</label>
+      <textarea id="desc" name="desc" rows="16" cols="50"></textarea>
+    </form>
+  </div>
+
+  <div class="button-row">
+    <button onclick="uploadRecipe()">Upload</button>
+  </div>
+
+</body>
+</html>
+
+<!--js-->
+<script>
+  const bannedWords = new Set([ //bad words
+    "bad",
+    "banned",
+    "terrible"
+  ]);
+
+  function containsBannedWords(text) { //function to detect the banned words
+    const words = text
+      .toLowerCase()
+      .split(/\s+/);
+
+    return words.some(word => bannedWords.has(word));
+  }
+
+  function isValidUrl(value) { //function to validate urls
+    try {
+      const url = new URL(value);
+
+      return true; //returns if url is valid
+    } catch {
+      return false; //otherwise it isnt
+    }
+  }
+
+  let loggedInUser = localStorage.getItem("loggedInUser");
+
+  if (loggedInUser) { //checks if user is logged in since we dont want people with no accounts creating recipes
+    //do nothing
+  } else {
+    window.location.href = "login.html";
+  }
+
+  function uploadRecipe() {
+      let title = document.getElementById("title").value;
+      let imageUrl = document.getElementById("url").value;
+      let description = document.getElementById("desc").value;
+
+      if (title === "" || imageUrl === "" || description === "") { //presence check
+        window.alert("Please fill in all fields.");
+        return;
+      }
+
+      if (isValidUrl(imageUrl) === false) {
+        window.alert("Please input a valid image URL.")
+        return;
+      }
+
+      //banned word check
+      if (containsBannedWords(title) === true || containsBannedWords(description) === true) {
+        window.alert("Contains banned words, please be careful what you say.")
+        return;
+      }
+
+      let recipes = JSON.parse(localStorage.getItem("recipes")) || [];
+
+      let newRecipe = { //template
+        title: title,
+        imageUrl: imageUrl,
+        description: description,
+        uploadedBy: loggedInUser
+      };
+
+      recipes.push(newRecipe); //upload
+
+      localStorage.setItem("recipes", JSON.stringify(recipes));
+
+      window.alert("Recipe uploaded successfully!");
+
+      //get index and goto it
+      let index = recipes.length - 1;
+      localStorage.setItem("selectedRecipe", index);
+      window.location.href = "recipedetails.html";
+
+
+      //window.location.href = "recipes.html";
+    }
+  
+  function goToSearchPage() {
+      let searchText = document.getElementById("searchInput").value;
+
+      if (searchText.trim() === "") {
+      window.alert("Please type something to search.");
+      return;
+      }
+
+      window.location.href = "search.html?q=" + encodeURIComponent(searchText);
+  }
+</script>

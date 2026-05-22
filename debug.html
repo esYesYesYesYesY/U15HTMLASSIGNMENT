@@ -1,0 +1,26 @@
+<!--
+THIS NEEDS TO BE DELETED BEFORE PUBLISHING
+
+IT IS NOTHING BUT A DEBUG MENU THAT IS USED TO HELP WITH TESTING
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+</head>
+<body>
+    <h1>DEBUG PAGE</h1>
+    <b>ENSURE THIS PAGE IS REMOVED BEFORE DEPLOYMENT</b>
+    <p></p>
+
+    <button onclick="window.alert(localStorage.getItem('accounts'))">Accounts DB</button>
+    <button onclick="window.alert(localStorage.getItem('recipes'))">Recipes DB</button>
+
+    <p></p>
+    <b>DO NOT PRESS UNLESS YOU WANT TO DELETE EVERYTHING</b>
+    <p></p>
+    <button onclick="localStorage.clear(); window.alert('DB cleared.');">Clear DB</button>
+</body>
+</html>

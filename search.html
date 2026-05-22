@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Spoon</title>
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <!-- topbar -->
+  <div class="navbar">
+    <div class="logo">Student Spoon</div>
+
+    <div class="nav-links">
+      <a href="#" onclick="window.location.href='index.html';">Home</a>
+      <a href="#" onclick="window.location.href='login.html';">Log In</a>
+      <a href="#" onclick="window.location.href='account.html';">Account</a>
+      <a href="#" onclick="window.location.href='recipes.html';">Recipes</a>
+      <input type="text" id="searchInput" class="search-box" placeholder="Search...">
+      <a href="#" type="button" class="main-btn" onclick="goToSearchPage()">Search</a>
+    </div>
+  </div>
+
+  <div class="section">
+  <h2 id="searchTitle">Search Results</h2>
+  <div id="searchResults" class="recipe-row"></div>
+</div>
+</body>
+</html>
+
+<!--js-->
+<script>
+  let recipes = JSON.parse(localStorage.getItem("recipes")) || [];
+  let searchResults = document.getElementById("searchResults");
+  let searchTitle = document.getElementById("searchTitle");
+
+  let urlParams = new URLSearchParams(window.location.search);
+  let searchText = urlParams.get("q") || "";
+
+  document.getElementById("searchInput").value = searchText;
+
+  function getScore(recipe) { //updoots and downdoots
+    let upvotes = recipe.upvotes || 0;
+    let downvotes = recipe.downvotes || 0;
+    return upvotes - downvotes;
+  }
+
+  function fuzzyScore(text, search) {
+  text = text.toLowerCase();
+  search = search.toLowerCase();
+
+  let score = 0;
+  let searchIndex = 0;
+
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === search[searchIndex]) {
+      score++;
+      searchIndex++;
+    }
+
+    if (searchIndex === search.length) {
+      break;
+    }
+  }
+
+  // higher score = better
+  return score / search.length;
+}
+
+function getRecipeSearchScore(recipe, searchText) {
+  let title = recipe.title || "";
+  let description = recipe.description || "";
+  let uploadedBy = recipe.uploadedBy || "";
+
+  let titleScore = fuzzyScore(title, searchText);
+  let descriptionScore = fuzzyScore(description, searchText);
+  let uploadedByScore = fuzzyScore(uploadedBy, searchText);
+
+  // title, description, uploader
+  return Math.max(
+    titleScore * 3,
+    descriptionScore * 1.5,
+    uploadedByScore
+  );
+}
+
+  function displaySearchResults() { //magic code that shows the results
+    searchResults.innerHTML = "";
+
+    if (searchText.trim() === "") { //presence check
+      searchTitle.textContent = "Search Results";
+      searchResults.innerHTML = "<p>No search entered.</p>";
+      return;
+    }
+
+    searchTitle.textContent = "Search Results for: " + searchText;
+
+    let lowerSearch = searchText.toLowerCase(); //makes it not case sensetive
+
+    //fuzzy search
+    let filteredRecipes = recipes
+      .map(function(recipe) {
+        return {
+          recipe: recipe,
+          score: getRecipeSearchScore(recipe, lowerSearch)
+        };
+      })
+      .filter(function(result) {
+        return result.score >= 0.6; //to improve accuracy increase value of this number, and vice versa (WILL SHOW LESS RESULTS IF INCREASED)
+      })
+      .sort(function(a, b) {
+        return b.score - a.score;
+      })
+      .map(function(result) {
+        return result.recipe;
+      });
+
+    if (filteredRecipes.length === 0) { //if nothing is found
+      searchResults.innerHTML = "<p>No recipes found.</p>";
+      return;
+    }
+
+    filteredRecipes.forEach(function(recipe) { //otherwise show everything that's found (includes all name, user and description names)
+      let originalIndex = recipes.indexOf(recipe);
+
+      let recipeCard = document.createElement("div");
+      recipeCard.classList.add("recipe-card");
+
+      recipeCard.innerHTML = `
+        <img src="${recipe.imageUrl}" alt="${recipe.title}">
+        <h3>${recipe.title}</h3>
+        <p><strong>Score:</strong> ${getScore(recipe)}</p>
+        <p><strong>Uploaded by:</strong> ${recipe.uploadedBy}</p>
+        <p>${recipe.description.substring(0, 80)}...</p>
+
+        <button type="button" class="main-btn" onclick="learnMore(${originalIndex})">
+          Learn More
+        </button>
+      `;
+
+      searchResults.appendChild(recipeCard); //adds to list
+    });
+  }
+
+  function learnMore(index) { //redirects user to the specific recipe
+    localStorage.setItem("selectedRecipe", index);
+    window.location.href = "recipedetails.html";
+  }
+
+  function goToSearchPage() {
+    let newSearchText = document.getElementById("searchInput").value;
+
+    if (newSearchText.trim() === "") {
+      alert("Please type something to search.");
+      return;
+    }
+
+    window.location.href = "search.html?q=" + encodeURIComponent(newSearchText);
+  }
+
+  displaySearchResults();
+</script>

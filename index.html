@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Spoon</title>
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+  <!-- navbar -->
+  <div class="navbar">
+    <div class="logo">Student Spoon</div>
+
+    <div class="nav-links">
+      <a href="#" onclick="window.location.href='index.html';">Home</a>
+      <a href="#" onclick="window.location.href='login.html';">Log In</a>
+      <a href="#" onclick="window.location.href='account.html';">Account</a>
+      <a href="#" onclick="window.location.href='recipes.html';">Recipes</a>
+      <input type="text" id="searchInput" class="search-box" placeholder="Search...">
+      <a href="#" type="button" class="main-btn" onclick="goToSearchPage()">Search</a>
+    </div>
+  </div>
+
+  <!-- top rated recipes -->
+  <div class="section">
+    <h2>Top Rated Recipes</h2>
+    <div id="topRatedRecipes" class="recipe-row"></div>
+  </div>
+
+  <!-- random recipes -->
+  <div class="section">
+    <h2>Random Recipes</h2>
+    <div id="randomRecipes" class="recipe-row"></div>
+  </div>
+
+  <!-- bottom section most likely not needed -->
+  <!--
+  <div class="bottom-section">
+    <h2>Trending Now</h2>
+  </div>
+  -->
+
+</body>
+</html>
+
+<!-- js -->
+<script>
+    let randomRecipeOrder = []; //used so that it only changes every refresh
+
+    let recipes = JSON.parse(localStorage.getItem("recipes")) || [];
+
+    let topRatedContainer = document.getElementById("topRatedRecipes");
+    let randomContainer = document.getElementById("randomRecipes");
+    
+
+    function getRecipeLimit() { //adjusts amount of recipes depending on window
+        if (window.innerWidth >= 1250) {
+        return 5;
+        } else if (window.innerWidth >= 1000) {
+        return 4;
+        } else if (window.innerWidth >= 700) {
+        return 3;
+        } else if (window.innerWidth >= 450) {
+        return 2;
+        } else {
+        return 1;
+        }
+    }
+
+    function getScore(recipe) {
+        let upvotes = recipe.upvotes || 0;
+        let downvotes = recipe.downvotes || 0;
+        return upvotes - downvotes;
+    }
+
+    function createRecipeCard(recipe, index) {
+        let recipeCard = document.createElement("div");
+        recipeCard.classList.add("recipe-card");
+
+        recipeCard.innerHTML = `
+        <img src="${recipe.imageUrl}" alt="${recipe.title}">
+        <h3>${recipe.title}</h3>
+        <p><strong>Score:</strong> ${getScore(recipe)}</p>
+        <p><strong>Uploaded by:</strong> ${recipe.uploadedBy}</p>
+
+        <button type="button" class="main-btn" onclick="learnMore(${index})">
+            Learn More
+        </button>
+        `;
+
+        return recipeCard;
+    }
+
+    function createRandomRecipeOrder() {
+        randomRecipeOrder = recipes.map(function(recipe, index) {
+            return {
+            recipe: recipe,
+            originalIndex: index
+            };
+        });
+
+        randomRecipeOrder.sort(function() {
+            return Math.random() - 0.5;
+        });
+    }
+
+    function displayTopRatedRecipes() { //for top rated recipes
+        topRatedContainer.innerHTML = "";
+
+        if (recipes.length === 0) {
+        topRatedContainer.innerHTML = "<p>No recipes uploaded yet.</p>";
+        return;
+        }
+
+        let recipeLimit = getRecipeLimit();
+
+        let recipesWithIndexes = recipes.map(function(recipe, index) {
+        return {
+            recipe: recipe,
+            originalIndex: index
+        };
+        });
+
+        recipesWithIndexes.sort(function(a, b) {
+        return getScore(b.recipe) - getScore(a.recipe);
+        });
+
+        let topRecipes = recipesWithIndexes.slice(0, recipeLimit);
+
+        topRecipes.forEach(function(item) {
+        let card = createRecipeCard(item.recipe, item.originalIndex);
+        topRatedContainer.appendChild(card);
+        });
+    }
+
+    function displayRandomRecipes() { //for the random recipes cuz you never know if there's a hidden gem
+    randomContainer.innerHTML = "";
+
+    if (recipes.length === 0) { //if nobody has uploaded :(
+        randomContainer.innerHTML = "<p>No recipes uploaded yet.</p>";
+        return;
+    } //otherwise
+
+    let recipeLimit = getRecipeLimit();
+
+    let randomRecipes = randomRecipeOrder.slice(0, recipeLimit); //select random recipes from a list
+
+    randomRecipes.forEach(function(item) { //add them to the section
+        let card = createRecipeCard(item.recipe, item.originalIndex);
+        randomContainer.appendChild(card);
+    });
+    }
+
+    function displayIndexRecipes() { //displays them or something
+        displayTopRatedRecipes();
+        displayRandomRecipes();
+    }
+
+    function learnMore(index) { //learn more buttons
+        localStorage.setItem("selectedRecipe", index);
+        window.location.href = "recipedetails.html";
+    }
+
+    createRandomRecipeOrder(); //needed for the random recipe thing
+    displayIndexRecipes();
+
+    window.addEventListener("resize", displayIndexRecipes);
+
+    function goToSearchPage() {
+        let searchText = document.getElementById("searchInput").value;
+
+        if (searchText.trim() === "") {
+        window.alert("Please type something to search.");
+        return;
+        }
+
+        window.location.href = "search.html?q=" + encodeURIComponent(searchText);
+    }
+</script>
